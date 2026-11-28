@@ -16,7 +16,7 @@ const checkCollision = function (rect, mousePosition) {
 };
 
 const highlightBox = function (box) {
-  r.DrawRectangleRec(box.rect, box.highlight);
+  r.DrawRectangleRec(box.newRect, box.highlight);
 };
 
 const isStartButtonClicked = function (startButton) {
@@ -89,7 +89,7 @@ const update = function (world) {
       break;
 
     case gameState.showing:
-      if (r.GetTime() - world.stateStartTime >= 2) {
+      if (r.GetTime() - world.stateStartTime >= 1) {
         gameState.current = gameState.waiting_for_input;
       }
       break;
