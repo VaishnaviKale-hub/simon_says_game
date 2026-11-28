@@ -3,25 +3,25 @@ const r = require("raylib");
 const boxes = [
   {
     color: r.MAROON,
-    hilightColor: r.WHITE,
+    highlight: r.RED,
     name: "RED",
     rect: { x: 200, y: 100, width: 150, height: 150 },
   },
   {
     color: r.DARKGREEN,
-    hilightColor: r.WHITE,
+    highlight: r.LIME,
     name: "GREEN",
     rect: { x: 450, y: 100, width: 150, height: 150 },
   },
   {
     color: r.DARKBLUE,
-    hilightColor: r.WHITE,
+    highlight: r.BLUE,
     name: "BLUE",
     rect: { x: 200, y: 300, width: 150, height: 150 },
   },
   {
     color: r.GOLD,
-    hilightColor: r.WHITE,
+    highlight: r.YELLOW,
     name: "YELLOW",
     rect: { x: 450, y: 300, width: 150, height: 150 },
   },

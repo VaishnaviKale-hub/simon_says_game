@@ -6,6 +6,40 @@ const selectRandomBox = function (boxes) {
   return boxes[index];
 };
 
+const checkCollision = function (rect, mousePosition) {
+  return (
+    mousePosition.x >= rect.x &&
+    mousePosition.x <= rect.x + rect.width &&
+    mousePosition.y >= rect.y &&
+    mousePosition.y <= rect.y + rect.height
+  );
+};
+
+const highlightBox = function (box) {
+  r.DrawRectangleRec(box.rect, box.highlight);
+};
+
+const isStartButtonClicked = function (startButton) {
+  const mousePosition = r.GetMousePosition();
+
+  return (
+    r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT) &&
+    checkCollision(startButton, mousePosition)
+  );
+};
+
+const displayClickedColor = function (world) {
+  if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
+    const mousePosition = r.GetMousePosition();
+
+    for (const box of world.boxes) {
+      if (checkCollision(box.rect, mousePosition)) {
+        console.log("You clicked:", box.name);
+      }
+    }
+  }
+};
+
 const setup = function () {
   const screen = {
     width: 800,
@@ -17,50 +51,74 @@ const setup = function () {
   r.InitWindow(screen.width, screen.height, "Simon Says");
   r.SetTargetFPS(screen.fps);
 
-  const selectedBox = selectRandomBox(boxes);
-  console.log("Selected:", selectedBox.name);
+  const startButton = {
+    x: 325,
+    y: 400,
+    width: 150,
+    height: 50,
+  };
 
-  return { screen, boxes, selectedBox };
-};
+  const gameState = {
+    startScreen: "start screen",
+    showing: "showing",
+    waiting_for_input: "waiting_for_input",
+  };
+  gameState.current = gameState.startScreen;
 
-const checkCollision = function (rect, mousePosition) {
-  return (
-    mousePosition.x >= rect.x &&
-    mousePosition.x <= rect.x + rect.width &&
-    mousePosition.y >= rect.y &&
-    mousePosition.y <= rect.y + rect.height
-  );
-};
-
-const hilightBox = function (box) {
-  r.DrawRectangleRec(box.rect, box.hilightColor);
-};
-
-const disClickedColor = function (boxes) {
-  if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
-    const mousePosition = r.GetMousePosition();
-
-    for (const box of boxes) {
-      if (checkCollision(box.rect, mousePosition)) {
-        console.log("You clicked:", box.name);
-      }
-    }
-  }
+  return {
+    screen,
+    boxes,
+    startButton,
+    gameState,
+    selectedBox: null,
+    stateStartTime: 0,
+  };
 };
 
 const update = function (world) {
-  disClickedColor(world.boxes);
+  const { boxes, gameState, startButton } = world;
+
+  switch (gameState.current) {
+    case gameState.startScreen:
+      if (isStartButtonClicked(startButton)) {
+        world.selectedBox = selectRandomBox(boxes);
+
+        gameState.current = gameState.showing;
+        world.stateStartTime = r.GetTime();
+      }
+      break;
+
+    case gameState.showing:
+      if (r.GetTime() - world.stateStartTime >= 2) {
+        gameState.current = gameState.waiting_for_input;
+      }
+      break;
+
+    case gameState.waiting_for_input:
+      displayClickedColor(world);
+      break;
+  }
 };
 
 const draw = function (world) {
+  const { boxes, gameState, startButton } = world;
+
   r.BeginDrawing();
   r.ClearBackground(r.BLACK);
 
-  for (const box of world.boxes) {
+  // Draw the four boxes
+  for (const box of boxes) {
     r.DrawRectangleRec(box.rect, box.color);
   }
 
-  hilightBox(world.selectedBox);
+  if (gameState.current === gameState.showing) {
+    highlightBox(world.selectedBox);
+  }
+
+  if (gameState.current === gameState.startScreen) {
+    r.DrawRectangleRec(startButton, r.GRAY);
+    r.DrawText("START", 370, 415, 20, r.WHITE);
+  }
 
   r.EndDrawing();
 };
