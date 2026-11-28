@@ -1,6 +1,11 @@
 const r = require("raylib");
 const { boxes } = require("./boxes");
 
+const selectRandomBox = function (boxes) {
+  const index = Math.floor(Math.random() * boxes.length);
+  return boxes[index];
+};
+
 const setup = function () {
   const screen = {
     width: 800,
@@ -12,7 +17,10 @@ const setup = function () {
   r.InitWindow(screen.width, screen.height, "Simon Says");
   r.SetTargetFPS(screen.fps);
 
-  return { screen, boxes };
+  const selectedBox = selectRandomBox(boxes);
+  console.log("Selected:", selectedBox.name);
+
+  return { screen, boxes, selectedBox };
 };
 
 const checkCollision = function (rect, mousePosition) {
@@ -22,6 +30,10 @@ const checkCollision = function (rect, mousePosition) {
     mousePosition.y >= rect.y &&
     mousePosition.y <= rect.y + rect.height
   );
+};
+
+const hilightBox = function (box) {
+  r.DrawRectangleRec(box.rect, box.hilightColor);
 };
 
 const disClickedColor = function (boxes) {
@@ -36,7 +48,9 @@ const disClickedColor = function (boxes) {
   }
 };
 
-const update = function (world) { };
+const update = function (world) {
+  disClickedColor(world.boxes);
+};
 
 const draw = function (world) {
   r.BeginDrawing();
@@ -46,7 +60,7 @@ const draw = function (world) {
     r.DrawRectangleRec(box.rect, box.color);
   }
 
-  disClickedColor(world.boxes);
+  hilightBox(world.selectedBox);
 
   r.EndDrawing();
 };
