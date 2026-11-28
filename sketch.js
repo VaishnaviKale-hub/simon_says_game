@@ -34,9 +34,8 @@ const getClickedBox = function (boxes) {
 
     for (const box of boxes) {
       if (checkCollision(box.rect, mousePosition)) {
-        highlightBox(box);
         console.log("You clicked:", box.name);
-        return box.name;
+        return box;
       }
     }
   }
@@ -82,6 +81,7 @@ const setup = function () {
     gameState,
     selectedBox: null,
     clickedBox: null,
+    result: null,
     stateStartTime: 0,
   };
 };
@@ -93,6 +93,9 @@ const update = function (world) {
     case gameState.startScreen:
       if (isStartButtonClicked(startButton)) {
         world.selectedBox = selectRandomBox(boxes);
+        world.clickedBox = null;
+        world.result = null;
+
         gameState.current = gameState.showing;
         world.stateStartTime = r.GetTime();
       }
@@ -108,16 +111,17 @@ const update = function (world) {
       world.clickedBox = getClickedBox(world.boxes);
 
       if (world.clickedBox !== null) {
+        world.result = getResult(world.clickedBox.name, world.selectedBox.name);
+
         gameState.current = gameState.result;
+        world.stateStartTime = r.GetTime();
       }
       break;
 
     case gameState.result:
-      const result = getResult(world.clickedBox, world.selectedBox.name);
-
-      console.log("Result:", result);
-
-      gameState.current = gameState.startScreen;
+      if (r.GetTime() - world.stateStartTime >= 0.5) {
+        gameState.current = gameState.startScreen;
+      }
       break;
   }
 };
@@ -128,17 +132,31 @@ const draw = function (world) {
   r.BeginDrawing();
   r.ClearBackground(r.BLACK);
 
+  // Draw all boxes
   for (const box of boxes) {
     r.DrawRectangleRec(box.rect, box.color);
   }
 
+  // Highlight the randomly selected box
   if (gameState.current === gameState.showing) {
     highlightBox(world.selectedBox);
   }
 
+  // Start button
   if (gameState.current === gameState.startScreen) {
     r.DrawRectangleRec(startButton, r.GRAY);
     r.DrawText("START", 370, 415, 20, r.WHITE);
+  }
+
+  // Highlight the box clicked by the user
+  if (gameState.current === gameState.result) {
+    highlightBox(world.clickedBox);
+
+    if (world.result) {
+      r.DrawText("CORRECT!", 330, 200, 30, r.GREEN);
+    } else {
+      r.DrawText("WRONG!", 340, 200, 30, r.RED);
+    }
   }
 
   r.EndDrawing();
