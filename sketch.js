@@ -28,16 +28,24 @@ const isStartButtonClicked = function (startButton) {
   );
 };
 
-const displayClickedColor = function (world) {
+const getClickedBox = function (boxes) {
   if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
     const mousePosition = r.GetMousePosition();
 
-    for (const box of world.boxes) {
+    for (const box of boxes) {
       if (checkCollision(box.rect, mousePosition)) {
+        highlightBox(box);
         console.log("You clicked:", box.name);
+        return box.name;
       }
     }
   }
+
+  return null;
+};
+
+const getResult = function (clicked, expected) {
+  return clicked === expected;
 };
 
 const setup = function () {
@@ -62,7 +70,9 @@ const setup = function () {
     startScreen: "start screen",
     showing: "showing",
     waiting_for_input: "waiting_for_input",
+    result: "result",
   };
+
   gameState.current = gameState.startScreen;
 
   return {
@@ -71,6 +81,7 @@ const setup = function () {
     startButton,
     gameState,
     selectedBox: null,
+    clickedBox: null,
     stateStartTime: 0,
   };
 };
@@ -82,20 +93,31 @@ const update = function (world) {
     case gameState.startScreen:
       if (isStartButtonClicked(startButton)) {
         world.selectedBox = selectRandomBox(boxes);
-
         gameState.current = gameState.showing;
         world.stateStartTime = r.GetTime();
       }
       break;
 
     case gameState.showing:
-      if (r.GetTime() - world.stateStartTime >= 1) {
+      if (r.GetTime() - world.stateStartTime >= 0.5) {
         gameState.current = gameState.waiting_for_input;
       }
       break;
 
     case gameState.waiting_for_input:
-      displayClickedColor(world);
+      world.clickedBox = getClickedBox(world.boxes);
+
+      if (world.clickedBox !== null) {
+        gameState.current = gameState.result;
+      }
+      break;
+
+    case gameState.result:
+      const result = getResult(world.clickedBox, world.selectedBox.name);
+
+      console.log("Result:", result);
+
+      gameState.current = gameState.startScreen;
       break;
   }
 };
@@ -106,7 +128,6 @@ const draw = function (world) {
   r.BeginDrawing();
   r.ClearBackground(r.BLACK);
 
-  // Draw the four boxes
   for (const box of boxes) {
     r.DrawRectangleRec(box.rect, box.color);
   }
