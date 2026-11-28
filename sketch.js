@@ -8,7 +8,6 @@ const selectRandomBox = function (boxes) {
 };
 
 const checkCollision = function (rect, mousePosition) {
-  console.log({ rect });
   return (
     mousePosition.x >= rect.x &&
     mousePosition.x <= rect.x + rect.width &&
@@ -88,17 +87,16 @@ const setup = function () {
   };
 };
 
-const resetResult = function (game) {
-  game.score = 0;
-  game.result = null;
-};
+const resetResult = function (game) {};
 
 const resetGame = function (game) {
   game.sequence = [];
   game.sequenceIndex = 0;
   game.playerIndex = 0;
   game.clickedBox = null;
-  resetResult(game);
+  game.score = 0;
+  game.result = null;
+  // resetResult(game);
 };
 
 const startNewLevel = function (game) {
@@ -109,10 +107,10 @@ const startNewLevel = function (game) {
 
 const startScreen = function (game, gameState, startButton) {
   if (isStartButtonClicked(startButton)) {
-    startNewLevel(game);
-    resetResult(game);
+    resetGame(game);
 
     game.sequence.push(selectRandomBox(boxes));
+
     gameState.current = gameState.showing;
     game.stateStartTime = r.GetTime();
   }
@@ -160,33 +158,40 @@ const handleResult = function (game, gameState, boxes) {
   }
 };
 
+const show = function (game, gameState) {
+  if (r.GetTime() - game.stateStartTime >= 0.5) {
+    gameState.current = gameState.pause;
+    game.stateStartTime = r.GetTime();
+  }
+};
+
+const pause = function (game, gameState) {
+  if (r.GetTime() - game.stateStartTime >= 0.5) {
+    if (game.sequenceIndex < game.sequence.length - 1) {
+      game.sequenceIndex++;
+
+      gameState.current = gameState.showing;
+      game.stateStartTime = r.GetTime();
+    } else {
+      gameState.current = gameState.waiting_for_input;
+    }
+  }
+};
+
 const update = function (world) {
   const { boxes, gameState, startButton, game } = world;
 
   switch (gameState.current) {
     case gameState.startScreen:
-      console.log({ startButton });
       startScreen(game, gameState, startButton);
       break;
 
     case gameState.showing:
-      if (r.GetTime() - game.stateStartTime >= 0.5) {
-        gameState.current = gameState.pause;
-        game.stateStartTime = r.GetTime();
-      }
+      show(game, gameState);
       break;
 
     case gameState.pause:
-      if (r.GetTime() - game.stateStartTime >= 0.5) {
-        if (game.sequenceIndex < game.sequence.length - 1) {
-          game.sequenceIndex++;
-
-          gameState.current = gameState.showing;
-          game.stateStartTime = r.GetTime();
-        } else {
-          gameState.current = gameState.waiting_for_input;
-        }
-      }
+      pause(game, gameState);
       break;
 
     case gameState.waiting_for_input: {
