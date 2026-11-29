@@ -30,7 +30,7 @@ const setup = function () {
     result: null,
     stateStartTime: 0,
     clickDuration: 0.3,
-    resultDuration: 1,
+    resultDuration: 1.5,
   };
 
   const startButton = { x: 325, y: 445, width: 150, height: 50 };
