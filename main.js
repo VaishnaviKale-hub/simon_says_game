@@ -1,4 +1,3 @@
-
 const sketch = require("./sketch");
 
 const loop = function (world) {

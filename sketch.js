@@ -64,6 +64,8 @@ const setup = function () {
     clickHighlightStartTime: 0,
     result: null,
     stateStartTime: 0,
+    clickDuration: 0.5,
+    resultDuration: 1,
   };
 
   const startButton = { x: 325, y: 445, width: 150, height: 50 };
@@ -87,7 +89,9 @@ const setup = function () {
   };
 };
 
-const resetResult = function (game) {};
+const startTimer = function (game) {
+  game.stateStartTime = r.GetTime();
+};
 
 const resetGame = function (game) {
   game.sequence = [];
@@ -96,7 +100,6 @@ const resetGame = function (game) {
   game.clickedBox = null;
   game.score = 0;
   game.result = null;
-  // resetResult(game);
 };
 
 const startNewLevel = function (game) {
@@ -112,8 +115,12 @@ const startScreen = function (game, gameState, startButton) {
     game.sequence.push(selectRandomBox(boxes));
 
     gameState.current = gameState.showing;
-    game.stateStartTime = r.GetTime();
+    startTimer(game);
   }
+};
+
+const isLevelCompleted = function (playerIndex, sequence) {
+  return playerIndex === sequence.length;
 };
 
 const takeInput = function (game, gameState, boxes) {
@@ -125,32 +132,32 @@ const takeInput = function (game, gameState, boxes) {
 
     const expectedBox = game.sequence[game.playerIndex];
 
-    game.result = getResult(clickedBox.name, expectedBox.name);
+    game.result = getResult(clickedBox, expectedBox);
 
     if (!game.result) {
       gameState.current = gameState.result;
-      game.stateStartTime = r.GetTime();
+      startTimer(game);
     } else {
       game.playerIndex++;
 
-      if (game.playerIndex === game.sequence.length) {
+      if (isLevelCompleted(game.playerIndex, game.sequence)) {
         game.score++;
         gameState.current = gameState.result;
-        game.stateStartTime = r.GetTime();
+        startTimer(game);
       }
     }
   }
 };
 
 const handleResult = function (game, gameState, boxes) {
-  if (r.GetTime() - game.stateStartTime >= 1) {
+  if (hasTimePasses(game.stateStartTime, game.resultDuration)) {
     if (game.result) {
       game.sequence.push(selectRandomBox(boxes));
 
       startNewLevel(game);
 
       gameState.current = gameState.showing;
-      game.stateStartTime = r.GetTime();
+      startTimer(game);
     } else {
       resetGame(game);
       gameState.current = gameState.startScreen;
@@ -158,20 +165,24 @@ const handleResult = function (game, gameState, boxes) {
   }
 };
 
+const hasTimePasses = function (stateStartTime, duration) {
+  return r.GetTime() - stateStartTime >= duration;
+};
+
 const show = function (game, gameState) {
-  if (r.GetTime() - game.stateStartTime >= 0.5) {
+  if (hasTimePasses(game.stateStartTime, game.clickDuration)) {
     gameState.current = gameState.pause;
-    game.stateStartTime = r.GetTime();
+    startTimer(game);
   }
 };
 
 const pause = function (game, gameState) {
-  if (r.GetTime() - game.stateStartTime >= 0.5) {
+  if (hasTimePasses(game.stateStartTime, game.clickDuration)) {
     if (game.sequenceIndex < game.sequence.length - 1) {
       game.sequenceIndex++;
 
       gameState.current = gameState.showing;
-      game.stateStartTime = r.GetTime();
+      startTimer(game);
     } else {
       gameState.current = gameState.waiting_for_input;
     }

@@ -10,7 +10,7 @@ const drawUi = function (world) {
   //title
   r.DrawText("SIMON SAYS", 300, 20, 35, r.BLACK);
 
-  r.DrawText("Remembegame sequence!", 320, 60, 16, r.GRAY);
+  r.DrawText("Remember the sequence!", 320, 60, 16, r.GRAY);
 
   // game.score
   r.DrawText(`SCORE`, 35, 28, 14, r.GRAY);
