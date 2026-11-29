@@ -31,7 +31,7 @@ const drawUi = function (world) {
   //hilight user click
   if (
     game.clickedBox !== null &&
-    r.GetTime() - game.clickHighlightStartTime < 0.2
+    r.GetTime() - game.clickHighlightStartTime < game.clickDuration
   ) {
     highlightBox(game.clickedBox);
   }

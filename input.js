@@ -17,7 +17,6 @@ const getClickedBox = function (boxes) {
     for (const box of boxes) {
       if (checkCollision(box.rect, mousePosition)) {
         r.PlaySound(box.sound);
-        console.log("You clicked:", box.name);
         return box;
       }
     }

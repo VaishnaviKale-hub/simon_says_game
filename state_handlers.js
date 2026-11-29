@@ -50,19 +50,19 @@ const startScreen = function (game, gameState, startButton) {
   }
 };
 
-const hasTimePasses = function (stateStartTime, duration) {
+const hasTimePassed = function (stateStartTime, duration) {
   return r.GetTime() - stateStartTime >= duration;
 };
 
 const show = function (game, gameState) {
-  if (hasTimePasses(game.stateStartTime, game.clickDuration)) {
+  if (hasTimePassed(game.stateStartTime, game.clickDuration)) {
     gameState.current = gameState.pause;
     startTimer(game);
   }
 };
 
 const pause = function (game, gameState) {
-  if (hasTimePasses(game.stateStartTime, game.clickDuration)) {
+  if (hasTimePassed(game.stateStartTime, game.clickDuration)) {
     if (game.sequenceIndex < game.sequence.length - 1) {
       game.sequenceIndex++;
 
@@ -108,7 +108,7 @@ const handleInput = function (game, gameState, boxes) {
 };
 
 const handleResult = function (game, gameState, boxes) {
-  if (hasTimePasses(game.stateStartTime, game.resultDuration)) {
+  if (hasTimePassed(game.stateStartTime, game.resultDuration)) {
     if (game.result) {
       game.sequence.push(selectRandomBox(boxes));
 
@@ -122,4 +122,11 @@ const handleResult = function (game, gameState, boxes) {
   }
 };
 
-module.exports = { startScreen, show, pause, handleInput, handleResult };
+module.exports = {
+  startScreen,
+  show,
+  pause,
+  handleInput,
+  handleResult,
+  hasTimePassed,
+};
