@@ -23,7 +23,7 @@ const drawUi = function (world) {
     r.DrawRectangleRounded(box.rect, 0.5, 2, box.color);
   }
 
-  //higame sequence
+  //highlight sequence
   if (gameState.current === gameState.showing) {
     highlightBox(game.sequence[game.sequenceIndex]);
   }
@@ -39,7 +39,6 @@ const drawUi = function (world) {
   //start button
   if (gameState.current === gameState.startScreen) {
     r.DrawRectangleRounded(startButton, 0.3, 10, r.GRAY);
-
     r.DrawText("START", 370, 460, 20, r.WHITE);
   }
 

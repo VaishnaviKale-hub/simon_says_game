@@ -26,14 +26,27 @@ const startNewLevel = function (game) {
   game.clickedBox = null;
 };
 
+const playBoxSound = function (box) {
+  r.PlaySound(box.sound);
+};
+
+const startShowing = function (game, gameState) {
+  gameState.current = gameState.showing;
+
+  const currentBox = game.sequence[game.sequenceIndex];
+
+  playBoxSound(currentBox);
+
+  startTimer(game);
+};
+
 const startScreen = function (game, gameState, startButton) {
   if (isStartButtonClicked(startButton)) {
     resetGame(game);
 
     game.sequence.push(selectRandomBox(boxes));
 
-    gameState.current = gameState.showing;
-    startTimer(game);
+    startShowing(game, gameState);
   }
 };
 
@@ -53,8 +66,7 @@ const pause = function (game, gameState) {
     if (game.sequenceIndex < game.sequence.length - 1) {
       game.sequenceIndex++;
 
-      gameState.current = gameState.showing;
-      startTimer(game);
+      startShowing(game, gameState);
     } else {
       gameState.current = gameState.waiting_for_input;
     }
@@ -102,8 +114,7 @@ const handleResult = function (game, gameState, boxes) {
 
       startNewLevel(game);
 
-      gameState.current = gameState.showing;
-      startTimer(game);
+      startShowing(game, gameState);
     } else {
       resetGame(game);
       gameState.current = gameState.startScreen;

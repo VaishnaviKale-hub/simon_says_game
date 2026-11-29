@@ -1,4 +1,5 @@
 const r = require("raylib");
+r.InitAudioDevice();
 
 const boxes = [
   {
@@ -7,6 +8,7 @@ const boxes = [
     name: "RED",
     newRect: { x: 190, y: 90, width: 170, height: 170 },
     rect: { x: 200, y: 100, width: 150, height: 150 },
+    sound: r.LoadSound("sounds/red.wav"),
   },
   {
     color: r.DARKGREEN,
@@ -14,6 +16,7 @@ const boxes = [
     name: "GREEN",
     newRect: { x: 440, y: 90, width: 170, height: 170 },
     rect: { x: 450, y: 100, width: 150, height: 150 },
+    sound: r.LoadSound("sounds/green.wav"),
   },
   {
     color: r.DARKBLUE,
@@ -21,6 +24,7 @@ const boxes = [
     name: "BLUE",
     newRect: { x: 190, y: 290, width: 170, height: 170 },
     rect: { x: 200, y: 300, width: 150, height: 150 },
+    sound: r.LoadSound("sounds/blue.wav"),
   },
   {
     color: r.GOLD,
@@ -28,6 +32,7 @@ const boxes = [
     name: "YELLOW",
     newRect: { x: 440, y: 290, width: 170, height: 170 },
     rect: { x: 450, y: 300, width: 150, height: 150 },
+    sound: r.LoadSound("sounds/yellow.wav"),
   },
 ];
 

@@ -29,7 +29,7 @@ const setup = function () {
     clickHighlightStartTime: 0,
     result: null,
     stateStartTime: 0,
-    clickDuration: 0.5,
+    clickDuration: 0.3,
     resultDuration: 1,
   };
 
