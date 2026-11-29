@@ -1,0 +1,114 @@
+const r = require("raylib");
+const { boxes } = require("./boxes");
+const { isStartButtonClicked, getClickedBox } = require("./input");
+const {
+  selectRandomBox,
+  getResult,
+  isLevelCompleted,
+} = require("./game_logic");
+
+const startTimer = function (game) {
+  game.stateStartTime = r.GetTime();
+};
+
+const resetGame = function (game) {
+  game.sequence = [];
+  game.sequenceIndex = 0;
+  game.playerIndex = 0;
+  game.clickedBox = null;
+  game.score = 0;
+  game.result = null;
+};
+
+const startNewLevel = function (game) {
+  game.sequenceIndex = 0;
+  game.playerIndex = 0;
+  game.clickedBox = null;
+};
+
+const startScreen = function (game, gameState, startButton) {
+  if (isStartButtonClicked(startButton)) {
+    resetGame(game);
+
+    game.sequence.push(selectRandomBox(boxes));
+
+    gameState.current = gameState.showing;
+    startTimer(game);
+  }
+};
+
+const hasTimePasses = function (stateStartTime, duration) {
+  return r.GetTime() - stateStartTime >= duration;
+};
+
+const show = function (game, gameState) {
+  if (hasTimePasses(game.stateStartTime, game.clickDuration)) {
+    gameState.current = gameState.pause;
+    startTimer(game);
+  }
+};
+
+const pause = function (game, gameState) {
+  if (hasTimePasses(game.stateStartTime, game.clickDuration)) {
+    if (game.sequenceIndex < game.sequence.length - 1) {
+      game.sequenceIndex++;
+
+      gameState.current = gameState.showing;
+      startTimer(game);
+    } else {
+      gameState.current = gameState.waiting_for_input;
+    }
+  }
+};
+
+const handleWrongAnswer = function (game, gameState) {
+  gameState.current = gameState.result;
+  startTimer(game);
+};
+
+const handleCorrectAnswer = function (game, gameState) {
+  game.playerIndex++;
+
+  if (isLevelCompleted(game.playerIndex, game.sequence)) {
+    game.score++;
+    gameState.current = gameState.result;
+    startTimer(game);
+  }
+};
+
+const handleInput = function (game, gameState, boxes) {
+  const clickedBox = getClickedBox(boxes);
+
+  if (clickedBox !== null) {
+    game.clickedBox = clickedBox;
+    game.clickHighlightStartTime = r.GetTime();
+
+    const expectedBox = game.sequence[game.playerIndex];
+
+    game.result = getResult(clickedBox, expectedBox);
+
+    if (!game.result) {
+      handleWrongAnswer(game, gameState);
+    } else {
+      handleCorrectAnswer(game, gameState);
+    }
+  }
+};
+
+const handleResult = function (game, gameState, boxes) {
+  if (hasTimePasses(game.stateStartTime, game.resultDuration)) {
+    if (game.result) {
+      game.sequence.push(selectRandomBox(boxes));
+
+      startNewLevel(game);
+
+      gameState.current = gameState.showing;
+      startTimer(game);
+    } else {
+      resetGame(game);
+      gameState.current = gameState.startScreen;
+    }
+  }
+};
+
+module.exports = { startScreen, show, pause, handleInput, handleResult };
