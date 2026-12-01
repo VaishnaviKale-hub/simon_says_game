@@ -24,4 +24,5 @@ const getClickedBox = function (boxes) {
 
   return null;
 };
+
 module.exports = { isStartButtonClicked, getClickedBox };

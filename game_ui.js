@@ -1,4 +1,10 @@
 const r = require("raylib");
+const {
+  isShowingSequence,
+  isTakingInput,
+  shouldShowResult,
+  shouldStartNewGame,
+} = require("./state_handlers");
 
 const highlightBox = function (box) {
   r.DrawRectangleRounded(box.newRect, 0.5, 2, box.highlight);
@@ -7,43 +13,29 @@ const highlightBox = function (box) {
 const drawUi = function (world) {
   const { boxes, gameState, startButton, game } = world;
 
-  //title
-  r.DrawText("SIMON SAYS", 300, 20, 35, r.BLACK);
-
-  r.DrawText("Remember the sequence!", 320, 60, 16, r.GRAY);
-
-  // game.score
+  r.DrawText("SIMON SAYS", 200, 20, 35, r.BLACK);
+  r.DrawText("Remember the sequence!", 220, 60, 16, r.GRAY);
   r.DrawText(`SCORE`, 35, 28, 14, r.GRAY);
-
   r.DrawText(`${game.score}`, 85, 25, 25, r.BLACK);
 
-  //game boxes
   for (const box of boxes) {
-    // r.DrawRectangleRec(box.rect, box.color);
     r.DrawRectangleRounded(box.rect, 0.5, 2, box.color);
   }
 
-  //highlight sequence
-  if (gameState.current === gameState.showing) {
+  if (isShowingSequence(gameState)) {
     highlightBox(game.sequence[game.sequenceIndex]);
   }
 
-  //hilight user click
-  if (
-    game.clickedBox !== null &&
-    r.GetTime() - game.clickHighlightStartTime < game.clickDuration
-  ) {
+  if (isTakingInput(game)) {
     highlightBox(game.clickedBox);
   }
 
-  //start button
-  if (gameState.current === gameState.startScreen) {
-    r.DrawRectangleRounded(startButton, 0.3, 10, r.GRAY);
-    r.DrawText("START", 370, 460, 20, r.WHITE);
+  if (shouldStartNewGame(gameState)) {
+    r.DrawRectangleRounded(startButton, 0.5, 10, r.GRAY);
+    r.DrawText("START", 250, 550, 30, r.WHITE);
   }
 
-  //result
-  if (gameState.current === gameState.result) {
+  if (shouldShowResult(gameState)) {
     if (game.result) {
       r.DrawText("CORRECT!", 320, 260, 30, r.GREEN);
     } else {

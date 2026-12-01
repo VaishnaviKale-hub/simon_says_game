@@ -36,8 +36,26 @@ const startShowing = function (game, gameState) {
   const currentBox = game.sequence[game.sequenceIndex];
 
   playBoxSound(currentBox);
-
   startTimer(game);
+};
+
+const isShowingSequence = function (gameState) {
+  return gameState.current === gameState.showing;
+};
+
+const isTakingInput = function (game) {
+  return (
+    game.clickedBox !== null &&
+    r.GetTime() - game.clickHighlightStartTime < game.clickDuration
+  );
+};
+
+const shouldStartNewGame = function (gameState) {
+  return gameState.current === gameState.startScreen;
+};
+
+const shouldShowResult = function (gameState) {
+  return gameState.current === gameState.result;
 };
 
 const startScreen = function (game, gameState, startButton) {
@@ -113,7 +131,6 @@ const handleResult = function (game, gameState, boxes) {
       game.sequence.push(selectRandomBox(boxes));
 
       startNewLevel(game);
-
       startShowing(game, gameState);
     } else {
       resetGame(game);
@@ -129,4 +146,8 @@ module.exports = {
   handleInput,
   handleResult,
   hasTimePassed,
+  isShowingSequence,
+  isTakingInput,
+  shouldStartNewGame,
+  shouldShowResult,
 };
