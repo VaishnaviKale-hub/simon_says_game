@@ -37,9 +37,9 @@ const drawUi = function (world) {
 
   if (shouldShowResult(gameState)) {
     if (game.result) {
-      r.DrawText("CORRECT!", 320, 260, 30, r.GREEN);
+      r.DrawText("CORRECT!", 230, 290, 30, r.GREEN);
     } else {
-      r.DrawText("WRONG!", 350, 260, 30, r.RED);
+      r.DrawText("WRONG!", 250, 290, 30, r.RED);
       r.DrawText(`SCORE: ${game.score}`, 350, 300, 20, r.BLACK);
     }
   }
