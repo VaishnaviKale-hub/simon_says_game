@@ -6,11 +6,11 @@ const {
   shouldStartNewGame,
 } = require("./state_handlers");
 
-const highlightBox = function (box) {
+const highlightBox = (box) => {
   r.DrawRectangleRounded(box.newRect, 0.5, 2, box.highlight);
 };
 
-const drawUi = function (world) {
+const drawUi = (world) => {
   const { boxes, gameState, startButton, game } = world;
 
   r.DrawText("SIMON SAYS", 200, 20, 35, r.BLACK);

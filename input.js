@@ -1,7 +1,7 @@
 const r = require("raylib");
 const { checkCollision } = require("./game_logic");
 
-const isStartButtonClicked = function (startButton) {
+const isStartButtonClicked = (startButton) => {
   const mousePosition = r.GetMousePosition();
 
   return (
@@ -10,7 +10,7 @@ const isStartButtonClicked = function (startButton) {
   );
 };
 
-const getClickedBox = function (boxes) {
+const getClickedBox = (boxes) => {
   if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
     const mousePosition = r.GetMousePosition();
 

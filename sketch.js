@@ -9,7 +9,7 @@ const {
 } = require("./state_handlers");
 const { drawUi } = require("./game_ui");
 
-const setup = function () {
+const setup = () => {
   const screen = {
     width: 600,
     height: 700,
@@ -53,7 +53,7 @@ const setup = function () {
   };
 };
 
-const update = function (world) {
+const update = (world) => {
   const { boxes, gameState, startButton, game } = world;
 
   switch (gameState.current) {
@@ -80,7 +80,7 @@ const update = function (world) {
   }
 };
 
-const draw = function (world) {
+const draw = (world) => {
   r.BeginDrawing();
   r.ClearBackground(r.WHITE);
 
@@ -89,11 +89,11 @@ const draw = function (world) {
   r.EndDrawing();
 };
 
-const running = function () {
+const running = () => {
   return !r.WindowShouldClose();
 };
 
-const teardown = function () {
+const teardown = () => {
   r.CloseWindow();
 };
 

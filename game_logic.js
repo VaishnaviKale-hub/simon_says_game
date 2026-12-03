@@ -1,9 +1,9 @@
-const selectRandomBox = function (boxes) {
+const selectRandomBox = (boxes) => {
   const index = Math.floor(Math.random() * boxes.length);
   return boxes[index];
 };
 
-const checkCollision = function (rect, mousePosition) {
+const checkCollision = (rect, mousePosition) => {
   return (
     mousePosition.x >= rect.x &&
     mousePosition.x <= rect.x + rect.width &&
@@ -12,11 +12,11 @@ const checkCollision = function (rect, mousePosition) {
   );
 };
 
-const isLevelCompleted = function (playerIndex, sequence) {
+const isLevelCompleted = (playerIndex, sequence) => {
   return playerIndex === sequence.length;
 };
 
-const getResult = function (clicked, expected) {
+const getResult = (clicked, expected) => {
   return clicked === expected;
 };
 
