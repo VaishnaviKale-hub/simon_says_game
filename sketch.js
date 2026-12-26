@@ -35,7 +35,7 @@ const setup = () => {
   const startButton = { x: 230, y: 530, width: 150, height: 70 };
 
   const gameState = {
-    startScreen: "start screen", //underscore
+    startScreen: "start_screen", //underscore
     showing: "showing",
     pause: "pause",
     waiting_for_input: "waiting_for_input",
